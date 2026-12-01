@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ Secret Santa Magic</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        :root {
+            --primary: #e63946;
+            --primary-glow: rgba(230, 57, 70, 0.5);
+            --gold: #ffb703;
+            --green: #2a9d8f;
+            --glass-bg: rgba(255, 255, 255, 0.12);
+            --glass-border: rgba(255, 255, 255, 0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            background: radial-gradient(circle at top, #1b263b 0%, #0d1b2a 60%, #060d14 100%);
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* --- SNOWFALL ANIMATION --- */
+        .snow-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            color: #fff;
+            user-select: none;
+            opacity: 0.8;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-10vh) translateX(0) rotate(0deg);
+            }
+            100% {
+                transform: translateY(110vh) translateX(25px) rotate(360deg);
+            }
+        }
+
+        /* --- GLASSMORPHISM CARD --- */
+        .container {
+            position: relative;
+            z-index: 10;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 36px 30px;
+            width: 100%;
+            max-width: 460px;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6), 0 0 30px rgba(255, 183, 3, 0.1);
+            animation: cardEntrance 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes cardEntrance {
+            0% { opacity: 0; transform: translateY(30px) scale(0.95); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .santa-icon {
+            font-size: 3.5rem;
+            display: inline-block;
+            animation: float 3s ease-in-out infinite;
+            filter: drop-shadow(0 8px 15px rgba(0,0,0,0.4));
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(-3deg); }
+            50% { transform: translateY(-10px) rotate(3deg); }
+        }
+
+        h1 {
+            font-family: 'Mountains of Christmas', cursive;
+            font-size: 2.6rem;
+            color: var(--gold);
+            text-shadow: 0 2px 10px rgba(255, 183, 3, 0.4);
+            margin: 5px 0 10px;
+            letter-spacing: 1px;
+        }
+
+        p {
+            color: #cbd5e1;
+            font-size: 0.92rem;
+            line-height: 1.5;
+            margin-bottom: 18px;
+        }
+
+        /* --- INPUTS --- */
+        textarea, input[type="text"] {
+            width: 100%;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+            background: rgba(13, 27, 42, 0.65);
+            border: 1.5px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            color: #ffffff;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        textarea::placeholder, input::placeholder {
+            color: #94a3b8;
+        }
+
+        textarea:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 15px rgba(255, 183, 3, 0.3);
+            background: rgba(13, 27, 42, 0.85);
+        }
+
+        /* --- BUTTONS --- */
+        button {
+            width: 100%;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            background: linear-gradient(135deg, #e63946 0%, #b51724 100%);
+            box-shadow: 0 8px 20px var(--primary-glow);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        button:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 12px 25px rgba(230, 57, 70, 0.7);
+        }
+
+        button:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        .btn-green {
+            background: linear-gradient(135deg, #2a9d8f 0%, #1d7066 100%);
+            box-shadow: 0 8px 20px rgba(42, 157, 143, 0.4);
+            margin-top: 12px;
+        }
+
+        .btn-green:hover {
+            box-shadow: 0 12px 25px rgba(42, 157, 143, 0.65);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* --- SHARE LINK BOX --- */
+        .link-section {
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .link-box {
+            background: rgba(0, 0, 0, 0.35);
+            padding: 12px;
+            border-radius: 10px;
+            word-break: break-all;
+            font-size: 0.8rem;
+            color: #ffd166;
+            border: 1px dashed rgba(255, 209, 102, 0.5);
+            margin-top: 8px;
+            max-height: 75px;
+            overflow-y: auto;
+        }
+
+        /* --- GIFT BOX & REVEAL ANIMATION --- */
+        .gift-stage {
+            margin: 25px 0 10px;
+            min-height: 140px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gift-box {
+            font-size: 4.5rem;
+            cursor: pointer;
+            display: inline-block;
+            animation: shakeGift 0.6s ease-in-out infinite;
+        }
+
+        @keyframes shakeGift {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-12deg) scale(1.1); }
+            50% { transform: rotate(12deg) scale(1.15); }
+            75% { transform: rotate(-8deg) scale(1.1); }
+        }
+
+        .result-card {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.05));
+            border: 2px solid var(--gold);
+            border-radius: 18px;
+            padding: 22px;
+            width: 100%;
+            box-shadow: 0 0 30px rgba(255, 183, 3, 0.35);
+            animation: popReveal 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes popReveal {
+            0% { opacity: 0; transform: scale(0.4) rotate(-5deg); }
+            100% { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+
+        .target-name {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--gold);
+            margin-top: 8px;
+            text-shadow: 0 2px 12px rgba(255, 183, 3, 0.6);
+            letter-spacing: 0.5px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(42, 157, 143, 0.25);
+            border: 1px solid #2a9d8f;
+            color: #80ffdb;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 16px;
+        }
+
+        .error {
+            color: #ff758f;
+            font-size: 0.88rem;
+            margin-top: 10px;
+            font-weight: 500;
+            animation: shakeError 0.4s ease;
+        }
+
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .footer-link {
+            margin-top: 24px;
+            font-size: 0.82rem;
+        }
+
+        .footer-link a {
+            color: #94a3b8;
+            text-decoration: none;
+            border-bottom: 1px dotted #94a3b8;
+            transition: color 0.2s;
+        }
+
+        .footer-link a:hover {
+            color: var(--gold);
+        }
+    </style>
+</head>
+<body>
+
+<!-- Animated Snowflakes Background -->
+<div class="snow-container" id="snow-container"></div>
+
+<div class="container">
+    <!-- GROUP LEADER VIEW -->
+    <div id="leader-view">
+        <div class="santa-icon">🎅</div>
+        <h1>Secret Santa</h1>
+        <p>Add your group members below (one name per line) to generate a secret magic link.</p>
+        
+        <textarea id="names-input" rows="5" placeholder="Sandamini&#10;Kasun&#10;Nimali&#10;Ruwan"></textarea>
+        <input type="text" id="budget-input" placeholder="🎄 Budget / Theme (e.g., Rs. 2,500 • Cozy Gift)">
+        
+        <button onclick="generateLink()">✨ Generate Magic Link</button>
+        <div id="leader-error" class="error"></div>
+
+        <div id="link-section" class="link-section hidden">
+            <p style="margin-bottom: 5px; color: #fff; font-weight: 600;">🎉 Your group link is ready!</p>
+            <div class="link-box" id="generated-link"></div>
+            <button class="btn-green" id="copy-btn" onclick="copyLink()">📋 Copy Link to Share</button>
+        </div>
+    </div>
+
+    <!-- MEMBER VIEW -->
+    <div id="member-view" class="hidden">
+        <div class="santa-icon">🎄</div>
+        <h1>Secret Santa</h1>
+        <div id="group-note" class="badge hidden"></div>
+        
+        <div id="input-area">
+            <p>Enter your exact name to unlock your Secret Santa match:</p>
+            <input type="text" id="member-name-input" placeholder="Type your name here..." onkeypress="if(event.key==='Enter') startReveal()">
+            <button onclick="startReveal()">🎁 Open My Gift</button>
+        </div>
+
+        <div id="member-error" class="error"></div>
+
+        <!-- Animated Gift & Reveal Stage -->
+        <div id="gift-stage" class="gift-stage hidden">
+            <div id="shaking-gift" class="gift-box">🎁</div>
+            <p id="opening-text" style="margin-top: 10px; color: #ffd166;">Unwrapping your match...</p>
+
+            <div id="match-result" class="result-card hidden">
+                <div style="font-size: 0.9rem; color: #e2e8f0;">🤫 Shhh! You are buying a gift for:</div>
+                <div class="target-name" id="match-name"></div>
+            </div>
+        </div>
+
+        <div class="footer-link">
+            <a href="?">✨ Create a new Secret Santa group</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 1. Create Falling Snowflakes
+    function createSnow() {
+        const container = document.getElementById('snow-container');
+        const flakes = ['❄', '❅', '❆', '•'];
+        for (let i = 0; i < 35; i++) {
+            const flake = document.createElement('div');
+            flake.className = 'snowflake';
+            flake.innerText = flakes[Math.floor(Math.random() * flakes.length)];
+            flake.style.left = Math.random() * 100 + 'vw';
+            flake.style.fontSize = (Math.random() * 14 + 10) + 'px';
+            flake.style.animationDuration = (Math.random() * 6 + 5) + 's';
+            flake.style.animationDelay = (Math.random() * 5) + 's';
+            flake.style.opacity = Math.random() * 0.7 + 0.2;
+            container.appendChild(flake);
+        }
+    }
+    createSnow();
+
+    // 2. Check URL on Load
+    let currentGameData = null;
+    let storageKey = "";
+
+    window.onload = function () {
+        const urlParams = new URLSearchParams(window.location.search);
+        const data = urlParams.get('data');
+
+        if (data) {
+            document.getElementById('leader-view').classList.add('hidden');
+            document.getElementById('member-view').classList.remove('hidden');
+            storageKey = "santa_lock_" + data.slice(0, 24);
+
+            try {
+                // Unicode-safe Base64 decode
+                currentGameData = JSON.parse(decodeURIComponent(escape(atob(data))));
+                
+                if (currentGameData.note) {
+                    const noteBadge = document.getElementById('group-note');
+                    noteBadge.innerText = "🎄 " + currentGameData.note;
+                    noteBadge.classList.remove('hidden');
+                }
+
+                // Check if this device already opened a name for this link (prevents peeking)
+                const savedMatch = localStorage.getItem(storageKey);
+                if (savedMatch) {
+                    const parsedSaved = JSON.parse(savedMatch);
+                    showFinalMatch(parsedSaved.user, parsedSaved.target, false);
+                }
+            } catch (e) {
+                document.getElementById('member-error').innerText = "⚠️ Invalid or broken Secret Santa link.";
+                document.getElementById('input-area').classList.add('hidden');
+            }
+        }
+    };
+
+    // 3. Derangement Shuffle (Guarantees no one draws themselves)
+    function derangeShuffle(array) {
+        let shuffled = [...array];
+        let valid = false;
+
+        while (!valid) {
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            valid = true;
+            for (let i = 0; i < array.length; i++) {
+                if (array[i].toLowerCase() === shuffled[i].toLowerCase()) {
+                    valid = false;
+                    break;
+                }
+            }
+        }
+        return shuffled;
+    }
+
+    // 4. Generate Group Link
+    function generateLink() {
+        const rawText = document.getElementById('names-input').value;
+        const note = document.getElementById('budget-input').value.trim();
+        const errorDiv = document.getElementById('leader-error');
+        errorDiv.innerText = "";
+
+        const names = rawText.split('\n')
+            .map(name => name.trim())
+            .filter(name => name.length > 0);
+
+        if (names.length < 3) {
+            errorDiv.innerText = "⚠️ Please enter at least 3 participants.";
+            return;
+        }
+
+        const lowerNames = names.map(n => n.toLowerCase());
+        if (new Set(lowerNames).size !== names.length) {
+            errorDiv.innerText = "⚠️ Duplicate names found! Add a last initial to make each name unique.";
+            return;
+        }
+
+        const receivers = derangeShuffle(names);
+        const pairs = {};
+        for (let i = 0; i < names.length; i++) {
+            pairs[names[i].toLowerCase()] = receivers[i];
+        }
+
+        const payload = { pairs: pairs, note: note };
+        // Unicode-safe Base64 encode (supports Sinhala/Tamil/Emojis too!)
+        const encodedData = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+        const shareUrl = window.location.origin + window.location.pathname + '?data=' + encodedData;
+
+        document.getElementById('generated-link').innerText = shareUrl;
+        document.getElementById('link-section').classList.remove('hidden');
+        
+        // Small celebration confetti for the organizer
+        confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } });
+    }
+
+    // 5. Copy Link
+    function copyLink() {
+        const linkText = document.getElementById('generated-link').innerText;
+        const btn = document.getElementById('copy-btn');
+        navigator.clipboard.writeText(linkText).then(() => {
+            btn.innerText = "✅ Copied to Clipboard!";
+            setTimeout(() => { btn.innerText = "📋 Copy Link to Share"; }, 2500);
+        });
+    }
+
+    // 6. Member Gift Unwrapping Animation & Reveal
+    function startReveal() {
+        const rawInput = document.getElementById('member-name-input').value.trim();
+        const lookupKey = rawInput.toLowerCase();
+        const errorDiv = document.getElementById('member-error');
+        errorDiv.innerText = "";
+
+        if (!lookupKey) {
+            errorDiv.innerText = "⚠️ Please type your name first.";
+            return;
+        }
+
+        if (!currentGameData || !currentGameData.pairs[lookupKey]) {
+            errorDiv.innerText = "❌ Name not found! Check your spelling or ask the group leader.";
+            return;
+        }
+
+        const targetName = currentGameData.pairs[lookupKey];
+
+        // Lock this browser to this person's result so they can't check other names
+        localStorage.setItem(storageKey, JSON.stringify({ user: rawInput, target: targetName }));
+
+        // Hide input & show shaking gift box animation
+        document.getElementById('input-area').classList.add('hidden');
+        document.getElementById('gift-stage').classList.remove('hidden');
+
+        // After 1.4 seconds of shaking, burst confetti and reveal name
+        setTimeout(() => {
+            showFinalMatch(rawInput, targetName, true);
+        }, 1400);
+    }
+
+    function showFinalMatch(userName, targetName, triggerConfetti) {
+        document.getElementById('input-area').classList.add('hidden');
+        document.getElementById('gift-stage').classList.remove('hidden');
+        document.getElementById('shaking-gift').classList.add('hidden');
+        document.getElementById('opening-text').classList.add('hidden');
+
+        document.getElementById('match-name').innerText = "🎁 " + targetName;
+        document.getElementById('match-result').classList.remove('hidden');
+
+        if (triggerConfetti) {
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#e63946', '#ffb703', '#2a9d8f', '#ffffff']
+            });
+        }
+    }
+</script>
+
+</body>
+</html>
